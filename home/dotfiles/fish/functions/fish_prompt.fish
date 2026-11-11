@@ -21,6 +21,8 @@ function fish_prompt -d "Write the prompt"
        set_color blue
        printf " <nix-shell>"
     end
+    set_color green
+    printf '%s' (fish_git_prompt)
     set_color --reset
     printf " > "
 end
