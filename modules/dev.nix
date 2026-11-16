@@ -22,7 +22,10 @@
     ]))
     nodejs_22
     go
-    rustup
+    cargo
+    rustc
+    clippy
+    rustfmt
     jdk
     mono
 
