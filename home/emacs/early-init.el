@@ -9,6 +9,9 @@
 (setq gc-cons-threshold most-positive-fixnum)
 
 ;; Strip GUI chrome before the first frame is drawn (no flicker).
+(menu-bar-mode 0)
+(tool-bar-mode 0)
+(scroll-bar-mode 0)
 (push '(menu-bar-lines . 0) default-frame-alist)
 (push '(tool-bar-lines . 0) default-frame-alist)
 (push '(vertical-scroll-bars) default-frame-alist)
