@@ -37,7 +37,62 @@
   # which runs the shim only for as long as the game does.
   environment.systemPackages = [
     (pkgs.callPackage ../../pkgs/moza-fh6-shim { })
+    pkgs.android-tools  # adb: wired WiVRn (adb reverse) + sideloading the Quest client
   ];
+
+  # Quest 2 as a PC VR headset via WiVRn (OpenXR runtime on Monado).
+  #
+  # Wired: plug the Quest in over USB, then `adb reverse tcp:9757 tcp:9757`
+  # and pick "Connect via USB" in the headset's WiVRn client.
+  #
+  # OpenVR-only games (Assetto Corsa) go through xrizer, which the server
+  # points ~/.config/openvr/openvrpaths.vrpath at while it runs. Proton games
+  # also need the IPC socket exposed in Steam launch options:
+  #   PRESSURE_VESSEL_FILESYSTEMS_RW=$XDG_RUNTIME_DIR/wivrn/comp_ipc %command%
+  services.wivrn = {
+    enable = true;
+    openFirewall = true;
+    autoStart = true;
+    highPriority = true;              # async reprojection
+    steam.importOXRRuntimes = true;
+  };
+
+  # `adb reverse` dies whenever the Quest re-enumerates on USB (cable jostle,
+  # putting it on, USB mode switch), silently breaking the wired link. Re-run
+  # it every time the headset (vendor 2833) appears.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="2833", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="quest-adb-reverse.service"
+  '';
+  #
+  # The reverse tunnel only lives as long as the host adb server, so that runs
+  # as its own long-lived unit; otherwise a server spawned by the oneshot would
+  # be reaped with it. Interactive `adb` commands share this same server.
+  systemd.user.services.adb-server = {
+    description = "adb server";
+    serviceConfig = {
+      ExecStart = "${pkgs.android-tools}/bin/adb server nodaemon";
+      Restart = "on-failure";
+    };
+  };
+  #
+  # Over USB the client can't discover the server (mDNS only sees Wi-Fi), so
+  # it has to be (re)launched with an explicit wivrn+tcp://localhost URI. The
+  # force-stop matters: an already-running client ignores the URI. A USB
+  # re-enumeration has already killed any stream, so nothing is lost.
+  systemd.user.services.quest-adb-reverse = {
+    description = "Tunnel WiVRn port to the Quest over adb and connect";
+    wants = [ "adb-server.service" ];
+    after = [ "adb-server.service" ];
+    path = [ pkgs.android-tools pkgs.coreutils ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      timeout 30 adb wait-for-usb-device
+      adb reverse tcp:9757 tcp:9757
+      adb shell am force-stop org.meumeu.wivrn.github
+      adb shell am start -a android.intent.action.VIEW \
+        -d wivrn+tcp://localhost:9757 org.meumeu.wivrn.github
+    '';
+  };
 
   # Wired NIC (Realtek r8169 enp8s0).
   #
