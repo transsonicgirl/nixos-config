@@ -11,14 +11,14 @@ python3Packages.buildPythonApplication {
         hash = "sha256-NHfaWWwNpGhqu/ALcW4p4X6sktEyLbKQuNHpAUUw4LY=";
     };
 
-    format = "other";
+    pyproject = false;
 
     installPhase = ''
         mkdir -p $out/bin
         cp bpytop.py $out/bin/bpytop
         chmod +x $out/bin/bpytop
         substituteInPlace $out/bin/bpytop \
-            --replace "#!/usr/bin/env python3" "#!${python3Packages.python.interpreter}"
+            --replace-fail "#!/usr/bin/env python3" "#!${python3Packages.python.interpreter}"
     '';
 
     propagatedBuildInputs = with python3Packages; [

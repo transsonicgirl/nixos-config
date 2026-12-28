@@ -47,6 +47,11 @@
                          kasane-teto-cursor = final.callPackage ./pkgs/kasane-teto-cursor {};
                          film-luts = final.callPackage ./pkgs/film-luts {};
                          ioskeley-mono = final.callPackage ./pkgs/ioskeley-mono {};
+                         # nixpkgs bug (Dec 2026): wheel is named "cmakelang" but pname is
+                         # "cmake-format", so pythonMetadataCheckPhase fails. Drop once fixed upstream.
+                         cmake-format = prev.cmake-format.overridePythonAttrs {
+                             dontCheckPythonMetadata = true;
+                         };
                          })
                     ];
                 }

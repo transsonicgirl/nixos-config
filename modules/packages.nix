@@ -97,7 +97,7 @@
         boxflat
 
 # Engineering
-        prusa-slicer
+        orca-slicer     # prusa-slicer broken in nixpkgs (Dec 2026, Eigen compile error)
         kicad
     ];
 
