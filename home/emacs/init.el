@@ -109,7 +109,9 @@
 (use-package evil-collection
   :after evil
   :demand t
-  :init (setq evil-collection-setup-minibuffer t)
+  :init (setq evil-collection-setup-minibuffer t
+              ;; C-t is tab-new everywhere, not xref-pop-marker-stack.
+              evil-collection-key-blacklist '("C-t"))
   :config (evil-collection-init))
 
 ;; Multiple cursors. evil-collection puts the commands under `g.'
@@ -232,6 +234,8 @@
   ;; free it up as a prefix.
   (evil-define-key 'normal eglot-mode-map
     "K" #'eldoc-doc-buffer
+    "gr" nil
+    "grc" #'recompile
     "gri" #'eglot-find-implementation
     "grt" #'eglot-find-typeDefinition))
 
@@ -396,7 +400,8 @@ Reuses that folder's terminal if one is already running."
   (kbd "C-t") #'tab-new
   ;; gitsigns hunk navigation
   "]c" #'diff-hl-next-hunk
-  "[c" #'diff-hl-previous-hunk)
+  "[c" #'diff-hl-previous-hunk
+  "gr" #'recompile)
 
 ;; SPC leader in normal/visual/motion; M-SPC reaches it from insert mode.
 (use-package general
