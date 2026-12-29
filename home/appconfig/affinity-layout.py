@@ -39,7 +39,7 @@ def parse_spec(path):
 
 def main():
     spec = Path(sys.argv[1]) if len(sys.argv) > 1 else SPEC
-    if subprocess.run(["pgrep", "-f", "photo.exe"], capture_output=True).returncode == 0:
+    if subprocess.run(["pgrep", "-fi", r"photo\.exe"], capture_output=True).returncode == 0:
         sys.exit("Affinity Photo is running; quit it first (it overwrites the layout on exit).")
     if not PROFILE.exists():
         sys.exit(f"{PROFILE} not found; launch and quit Affinity Photo once to create it.")

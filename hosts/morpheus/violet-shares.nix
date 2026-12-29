@@ -44,6 +44,9 @@ let
       "x-systemd.idle-timeout=60"
       "x-systemd.device-timeout=5s" "x-systemd.mount-timeout=5s"
       "x-systemd.after=tailscaled.service"
+      # Hide from file manager sidebars: clicking the entry there runs `mount` as
+      # the user, which fails. Opening the folder itself triggers the automount.
+      "x-gvfs-hide"
     ];
   };
 in
