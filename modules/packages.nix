@@ -28,7 +28,7 @@
         darktable
         calibre
         zoom-us
-        affinity-photo
+        # affinity-photo is wrapped and installed by home/appconfig/affinity.nix
         affinity-designer
         affinity-publisher
 

@@ -1,4 +1,5 @@
-# Affinity Photo panel layout. Apply with `affinity-layout` while Affinity is closed.
+# Affinity Photo panel layout, applied every time Photo starts (panel changes made
+# inside Photo last until it is next opened; edit this file to keep them).
 #
 # Under each side, one line per tab group (top to bottom); the first tab on a
 # line is the one shown. Tabs not listed anywhere are kept but hidden, and can
@@ -9,6 +10,6 @@ Library Links Assets Stock CloneBrushSources Batch Macro
 TextStyles Glyphs Typography Paragraph Character
 
 right:
-Histogram Scope Colour Swatch
-Navigator Transform History Snapshots Preview32Bit Info
-Layer LayerState Channels Brush Adjustment Effects Style Exif
+Scope Histogram Colour Swatch
+Adjustment Brush Channels Effects Style LayerState Exif
+Layer Transform History Snapshots Preview32Bit Info
