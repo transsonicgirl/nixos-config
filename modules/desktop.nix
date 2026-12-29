@@ -1,6 +1,12 @@
 #DESKTOP.NIX
 #Desktop setup & config
 { pkgs, ... }:
+let
+  catppuccin-kde = pkgs.catppuccin-kde.override {
+    flavour = [ "mocha" ];
+    accents = [ "mauve" ];
+  };
+in
 {
   services.displayManager.sddm = {
     enable = true;
@@ -31,12 +37,23 @@
     };
   };
 
+
+  qt = {
+    enable = true;
+    platformTheme = "kde";
+  };
+
   # Dolphin, plus thumbnails for it and the KDE file picker, including camera RAW
-  environment.systemPackages = with pkgs.kdePackages; [
+  environment.systemPackages = ( with pkgs.kdePackages; [
     kio-extras
     kdegraphics-thumbnailers
     dolphin
+    breeze
+    breeze-icons
+  ]) ++ [
+    catppuccin-kde
   ];
+
   environment.pathsToLink = [ "/lib/qt-6" ];
 
   # Dolphin's "Open with" list is empty outside Plasma without an applications.menu
@@ -45,8 +62,22 @@
 
   # KDE skips thumbnails on network mounts unless given a size limit (bytes).
   # System-wide default, so KDE can still write its own ~/.config/kdeglobals.
-  environment.etc."xdg/kdeglobals".text = ''
+  # The scheme's colors are included in full, not just its name: Dolphin's file view
+  # reads [Colors:View] from here directly and is white without it.
+  environment.etc."xdg/kdeglobals".source = pkgs.runCommand "kdeglobals" { } ''
+    cat ${catppuccin-kde}/share/color-schemes/CatppuccinMochaMauve.colors - > $out <<'EOF'
+
+    [General]
+    ColorScheme=CatppuccinMochaMauve
+
+    [Icons]
+    Theme=breeze-dark
+
+    [KDE]
+    widgetStyle=Breeze
+
     [PreviewSettings]
     MaximumRemoteSize=104857600
+    EOF
   '';
 }
