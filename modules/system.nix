@@ -1,6 +1,28 @@
 # SYSTEM.NIX
 # System-level config items
-{ pkgs, config, ... }:
+{ pkgs, config, lib, ... }:
+let
+    # Dialogs for ssh/ssh-agent. OpenSSH sets SSH_ASKPASS_PROMPT to say which kind it
+    # wants; a confirmation is answered by exit status alone.
+    sshAskpass = pkgs.writeShellApplication {
+        name = "ssh-askpass-zenity";
+        runtimeInputs = [ pkgs.zenity ];
+        text = ''
+            case "''${SSH_ASKPASS_PROMPT:-}" in
+                confirm)
+                    # Deny is the default button, so a stray Enter can't approve;
+                    # the timeout also counts as a denial.
+                    exec zenity --question --no-markup --default-cancel --timeout=60 \
+                        --title="SSH key request" --ok-label=Allow --cancel-label=Deny \
+                        --text="''${1:-Allow use of SSH key?}" ;;
+                none)
+                    exec zenity --info --no-markup --title="SSH" --text="''${1:-}" ;;
+                *)
+                    exec zenity --entry --hide-text --title="SSH" --text="''${1:-Passphrase:}" ;;
+            esac
+        '';
+    };
+in
 {
     # User permissions & setup
     users.users.transsonicgirl = {
@@ -8,7 +30,7 @@
         description = "transsonicgirl";
         extraGroups = [ "wheel" "networkmanager" "video" "audio" "input" "dialout" "plugdev" ];
         shell = pkgs.fish;
-        openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIORo1J0nR0C8Fu274GaY/FUccDKFo2lQYFhlbqckplvR transsonicgirl@morpheus" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILZ9bE92r7V/d24g2mVRZv+BCQNJShaKbJlkN3rEMOMa itemboxes2004@gmail.com" ];
+        openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIORo1J0nR0C8Fu274GaY/FUccDKFo2lQYFhlbqckplvR transsonicgirl@morpheus" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILZ9bE92r7V/d24g2mVRZv+BCQNJShaKbJlkN3rEMOMa itemboxes2004@gmail.com" "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIGz3zo0OqaByroA/nWjm5ULhCRKSt/KS9ZlRnf1urq+IAAAABHNzaDo= transsonicgirl yubikey" ];
     };
 
     # Kernel modules
@@ -30,6 +52,14 @@
         enable = true;
         settings.PasswordAuthentication = false;
         settings.PermitRootLogin = "no";
+    };
+
+    # Agent for the passphrase key when the YubiKey isn't around. Load it with
+    # `ssh-add -c` to get an Allow/Deny dialog on each use.
+    programs.ssh = {
+        startAgent = true;
+        enableAskPassword = true;
+        askPassword = lib.getExe sshAskpass;
     };
     security.rtkit.enable = true;
     services.pulseaudio.enable = false;

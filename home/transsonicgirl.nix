@@ -109,6 +109,13 @@ in
         settings = {
             "*" = {
                 ForwardAgent = false;
+                # YubiKey first (one touch per use), passphrase key as the fallback.
+                # The _sk file is only a handle, useless without the YubiKey, but it
+                # still stays out of this repo.
+                IdentityFile = [ "~/.ssh/id_ed25519_sk" "~/.ssh/id_ed25519" ];
+                # "confirm" here would mean a click as well as a touch. Without the
+                # YubiKey, run: ssh-add -c -t 12h ~/.ssh/id_ed25519
+                # Don't turn on ControlMaster: reused connections skip the touch.
                 AddKeysToAgent = "no";
                 Compression = false;
                 ServerAliveInterval = 0;
